@@ -8,8 +8,9 @@ from .geometry import (
     positive_transform, simplex_transform, transformed_log_density,
 )
 from .kernels import (
-    HMC, MAKLA, MALA, NUTS, ULA, DelayedRejectionGHMC, DelayedRejectionHMC,
-    DikinLangevin, ProximalMALA,
+    HMC, MAKLA, MALA, NUTS, ULA, BlockedKernel, ConditionalBlock,
+    DelayedRejectionGHMC, DelayedRejectionHMC,
+    DikinLangevin, GaussianReference, LaplaceReferenceHMC, ProximalMALA,
     RandomWalkMetropolis, ReflectiveHMC, SamAdams, UnadjustedDikinLangevin,
     UnadjustedHMC, UnadjustedKineticLangevin,
 )
@@ -23,8 +24,10 @@ from .tempering import (
 )
 
 __all__ = [
-    "HMC", "MAKLA", "MALA", "NUTS", "ULA", "Box", "DelayedRejectionGHMC",
-    "DelayedRejectionHMC", "DikinLangevin", "Polytope",
+    "HMC", "MAKLA", "MALA", "NUTS", "ULA", "BlockedKernel", "Box",
+    "ConditionalBlock", "DelayedRejectionGHMC",
+    "DelayedRejectionHMC", "DikinLangevin", "GaussianReference",
+    "LaplaceReferenceHMC", "Polytope",
     "PositionCodec", "ProximalMALA", "RandomWalkMetropolis", "ReflectiveHMC",
     "SMCResult", "SamAdams", "SamplingResult", "Target",
     "UnadjustedDikinLangevin", "UnadjustedHMC", "UnadjustedKineticLangevin",

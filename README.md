@@ -52,6 +52,9 @@ those coordinates.
   kernels. `sample` supports finite step-size warmup and diagonal
   preconditioning on kernels with a configurable metric. `two_system_sample`
   cross-fits the metric for MALA or MAKLA across two groups of walkers.
+- **Laplace-reference split HMC** combines exact Gaussian rotations with
+  residual force updates. `BlockedKernel` composes such transitions and other
+  conditional samplers into sweeps with per-block diagnostics.
 - **Constrained sampling** includes reflective HMC, Metropolis-adjusted and
   unadjusted Dikin–Langevin, and transforms for positive, interval, and simplex
   parameters. Use `penalized_log_density` to define a normalizable extension
@@ -73,6 +76,60 @@ to run chains individually through the compiled loop when they follow
 different branches, for example in delayed rejection or near a reflective
 boundary. For numerical work near tight constraints, enable JAX's 64-bit mode
 before creating arrays.
+
+## Laplace-reference split HMC in blocks
+
+`GaussianReference.from_target` constructs a reference from the negative log
+Hessian at a supplied point. You can also supply a fitted mean and precision
+factor directly. For a supported target, an optional `proposal_force` can
+continue the dynamics beyond its support. Endpoint acceptance always uses
+the exact target log density.
+
+For a blocked fit, give each move a conditional kernel and a way to extract and
+replace its coordinates. This example runs two conditional updates per draw.
+
+```python
+import jax
+import jax.numpy as jnp
+
+from pyforge import (
+    BlockedKernel, ConditionalBlock, GaussianReference, LaplaceReferenceHMC,
+    sample,
+)
+
+
+def log_density(q):
+    return -0.5 * (q[0] ** 2 + (q[1] - 0.6 * q[0]) ** 2)
+
+
+reference = GaussianReference(jnp.zeros(1), jnp.ones(1))
+
+
+def coordinate_block(index):
+    block = slice(index, index + 1)
+
+    def kernel_for(q):
+        def conditional(x):
+            return log_density(q.at[block].set(x))
+
+        return LaplaceReferenceHMC(conditional, reference, step_size=0.2)
+
+    return ConditionalBlock(kernel_for, lambda q: q[block],
+                            lambda q, x, _: q.at[block].set(x),
+                            condition=lambda q: q)
+
+
+kernel = BlockedKernel(log_density, [coordinate_block(0), coordinate_block(1)])
+result = sample(kernel, jax.random.key(42), jnp.zeros(2), 1000, num_chains=4)
+print(result.info.blocks[0].accepted.mean())
+```
+
+The extraction, conditioning, and replacement callbacks also support blocks in
+different coordinate systems. Supply the conditional density in those
+coordinates, including any change-of-variables terms. Each block can use a
+separate reference and rotation step size. Standalone split HMC supports the
+usual step-size warmup with its supplied reference. Blocked sweeps use the
+block settings supplied by the caller throughout the run.
 
 ## Tests
 

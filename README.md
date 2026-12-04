@@ -5,7 +5,7 @@ MISO stands for **Modular Inference, Sampling, and Optimisation**.
 [pyMISO on GitHub](https://github.com/infamoussoap/pyMISO)
 
 pyMISO is a JAX library for gradient-based Monte Carlo, constrained sampling,
-replica exchange, and stochastic optimization.
+replica exchange, Laplace approximations, and stochastic optimization.
 
 ## Install
 
@@ -55,6 +55,8 @@ those coordinates.
 - **Laplace-reference split HMC** combines exact Gaussian rotations with
   residual force updates. `BlockedKernel` composes such transitions and other
   conditional samplers into sweeps with per-block diagnostics.
+- **Laplace approximations** include Gaussian mode fitting, linearized joint
+  mode–quadrature (L-MQ), and third-order mean correction (TMC).
 - **Constrained sampling** includes reflective HMC, Metropolis-adjusted and
   unadjusted Dikin–Langevin, and transforms for positive, interval, and simplex
   parameters. Use `penalized_log_density` to define a normalizable extension
@@ -130,6 +132,63 @@ coordinates, including any change-of-variables terms. Each block can use a
 separate reference and rotation step size. Standalone split HMC supports the
 usual step-size warmup with its supplied reference. Blocked sweeps use the
 block settings supplied by the caller throughout the run.
+
+## Laplace, L-MQ, and TMC
+
+`fit_laplace` finds an interior mode of a smooth continuous target and uses its
+negative log-density Hessian as the Gaussian precision. It accepts flat vectors
+and PyTrees. The fit exposes Gaussian draws, a log normalizer on the supplied
+log-density scale, and a reference for `LaplaceReferenceHMC`.
+
+```python
+import jax
+import jax.numpy as jnp
+
+from pymiso import LaplaceReferenceHMC, Target, fit_laplace, sample
+
+initial = jnp.array([1.0, -1.0])
+target = Target(lambda x: -0.5 * jnp.vdot(x, x), initial)
+fit = fit_laplace(target, initial)
+result = sample(LaplaceReferenceHMC(target, fit.as_reference()),
+                jax.random.key(42), fit.mode, 1000, num_chains=4)
+```
+
+The default fit requires positive-definite curvature. An explicit eigenvalue
+floor can repair a precision factor for proposal geometry. The result reports
+the repair and omits the ordinary Laplace log normalizer when curvature is
+modified.
+
+Use `fit_lmq` for a joint log density with a latent block and a low-dimensional
+hyperparameter block. It fits the conditional latent Gaussian, approximates the
+hyperparameter marginal including the conditional log determinant, and
+propagates hyperparameter variation through the sensitivity of the latent mode.
+`apply_tmc` adds the leading third-derivative correction to the latent mean at
+the hyperparameter mode, using the same covariance and hyperparameter law.
+
+```python
+import jax
+import jax.numpy as jnp
+
+from pymiso import apply_tmc, fit_lmq
+
+
+def joint_log_density(field, hyper):
+    residual = field[0] - 0.8 * hyper[0]
+    return (-0.5 * hyper[0] ** 2 - 2 * residual ** 2
+            - 0.5 * residual ** 3 - 0.2 * residual ** 4)
+
+
+joint = fit_lmq(joint_log_density, jnp.zeros(1), jnp.zeros(1))
+corrected = apply_tmc(joint)
+draws = corrected.sample(jax.random.key(42), (2000,))
+print(draws.latent.shape, draws.hyper.shape)
+```
+
+The default TMC calculation contracts third derivatives through Hessian-vector
+products. `apply_tmc` also accepts a precomputed `contraction` so applications
+can supply model-specific calculations. These fits use dense JAX linear
+algebra. The [spatial extremes paper](https://arxiv.org/html/2611.40183v2#S3.SS2)
+describes the joint reconstruction and mean correction.
 
 ## Tests
 

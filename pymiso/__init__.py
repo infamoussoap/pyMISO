@@ -1,5 +1,11 @@
 """Modular Inference, Sampling, and Optimisation."""
 
+from .approximations import (
+    JointLaplaceDraws, LaplaceApproximation, LaplaceFitDiagnostics,
+    LaplaceMarginal, LinearizedJointLaplace, apply_tmc, fit_laplace,
+    fit_laplace_marginal, fit_lmq, linearized_joint_laplace,
+    third_order_mean_shift,
+)
 from .core import PositionCodec, Target
 from .diagnostics import ess, rhat
 from .ensemble import two_system_sample
@@ -27,14 +33,18 @@ __all__ = [
     "HMC", "MAKLA", "MALA", "NUTS", "ULA", "BlockedKernel", "Box",
     "ConditionalBlock", "DelayedRejectionGHMC",
     "DelayedRejectionHMC", "DikinLangevin", "GaussianReference",
-    "LaplaceReferenceHMC", "Polytope",
+    "JointLaplaceDraws", "LaplaceApproximation", "LaplaceFitDiagnostics",
+    "LaplaceMarginal", "LaplaceReferenceHMC", "LinearizedJointLaplace",
+    "Polytope",
     "PositionCodec", "ProximalMALA", "RandomWalkMetropolis", "ReflectiveHMC",
     "SMCResult", "SamAdams", "SamplingResult", "Target",
     "UnadjustedDikinLangevin", "UnadjustedHMC", "UnadjustedKineticLangevin",
-    "annealed_smc", "energy_targets", "ess", "feasible_trace",
-    "geometric_schedule", "interacting_dikin_annealing", "interval_transform",
-    "likelihood_targets", "parallel_tempering", "penalized_log_density",
+    "annealed_smc", "apply_tmc", "energy_targets", "ess", "feasible_trace",
+    "fit_laplace", "fit_laplace_marginal", "fit_lmq", "geometric_schedule",
+    "interacting_dikin_annealing", "interval_transform", "likelihood_targets",
+    "linearized_joint_laplace", "parallel_tempering", "penalized_log_density",
     "positive_transform", "rhat",
     "sample", "simplex_transform", "simulated_annealing",
-    "soft_constraint_targets", "transformed_log_density", "two_system_sample",
+    "soft_constraint_targets", "third_order_mean_shift",
+    "transformed_log_density", "two_system_sample",
 ]

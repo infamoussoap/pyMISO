@@ -5,7 +5,7 @@ MISO stands for **Modular Inference, Sampling, and Optimisation**.
 [pyMISO on GitHub](https://github.com/infamoussoap/pyMISO)
 
 pyMISO is a JAX library for gradient-based Monte Carlo, constrained sampling,
-replica exchange, Laplace approximations, and stochastic optimization.
+replica exchange, approximate inference, and stochastic optimization.
 
 ## Install
 
@@ -57,6 +57,9 @@ those coordinates.
   conditional samplers into sweeps with per-block diagnostics.
 - **Laplace approximations** include Gaussian mode fitting, linearized joint
   mode–quadrature (L-MQ), and third-order mean correction (TMC).
+- **Adaptive quadrature and INLA** use Gauss–Hermite nodes adapted to the
+  posterior geometry. The INLA workflow integrates Gaussian conditional
+  marginals over a low-dimensional hyperparameter block.
 - **Constrained sampling** includes reflective HMC, Metropolis-adjusted and
   unadjusted Dikin–Langevin, and transforms for positive, interval, and simplex
   parameters. Use `penalized_log_density` to define a normalizable extension
@@ -189,6 +192,69 @@ products. `apply_tmc` also accepts a precomputed `contraction` so applications
 can supply model-specific calculations. These fits use dense JAX linear
 algebra. The [spatial extremes paper](https://arxiv.org/html/2611.40183v2#S3.SS2)
 describes the joint reconstruction and mean correction.
+
+## Quadrature and INLA
+
+`adaptive_gauss_hermite` centers and scales a tensor Gauss–Hermite rule at the
+Laplace mode and precision. Use it to integrate a low-dimensional continuous
+target or compute weighted posterior expectations. It accepts flat vectors and
+PyTrees. The number of nodes is `order ** dimension`, and `max_nodes` limits
+the size of the grid.
+
+```python
+import jax.numpy as jnp
+
+from pymiso import adaptive_gauss_hermite
+
+
+def log_density(params):
+    x = params["location"]
+    return -0.5 * x ** 2 - 0.1 * x ** 4
+
+
+quadrature = adaptive_gauss_hermite(log_density, {"location": jnp.array(0.0)},
+                                    order=11)
+print(quadrature.expectation(lambda q: q["location"] ** 2))
+print(quadrature.log_normalizer)
+```
+
+`fit_inla` reuses conditional Laplace fits and adaptive quadrature for models
+with a proper Gaussian latent prior and observations specified through a linear
+predictor. The latent vector matches the columns of the design matrix, and the
+hyperparameters can be a PyTree. The result includes a weighted hyperparameter
+rule and latent marginal means, variances, densities, and CDFs. This version
+uses dense precision factors and Gaussian conditional marginals.
+Enable JAX 64-bit mode for fits that need tighter mode tolerances.
+
+```python
+import jax.numpy as jnp
+from jax.scipy.special import gammaln
+
+from pymiso import LatentGaussianModel, fit_inla
+
+counts = jnp.array([3.0, 4.0, 6.0])
+
+
+def log_likelihood(log_rate, hyper):
+    return counts * log_rate - jnp.exp(log_rate) - gammaln(counts + 1)
+
+
+def log_hyperprior(log_precision):
+    return (-0.5 * (log_precision[0] / 0.5) ** 2
+            - jnp.log(0.5 * jnp.sqrt(2 * jnp.pi)))
+
+
+model = LatentGaussianModel(jnp.ones((counts.size, 1)), log_likelihood,
+                            log_hyperprior, jnp.exp)
+result = fit_inla(model, jnp.zeros(1), jnp.zeros(1), order=7)
+print(result.latent_mean, result.latent_variance)
+print(result.marginal(0).cdf(1.0))
+```
+
+The log normalizer is on the scale of the supplied log density. Include the
+likelihood and prior normalizing constants when using it as an evidence
+estimate. See the [adaptive quadrature paper](https://arxiv.org/abs/2102.06801)
+and the [INLA paper](https://doi.org/10.1111/j.1467-9868.2008.00700.x).
 
 ## Tests
 

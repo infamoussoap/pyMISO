@@ -191,6 +191,7 @@ def _line_search(value_and_grad, position, value, gradient, direction):
     slope = float(gradient @ direction)
     old_norm = _gradient_norm(gradient)
     roundoff = float(jnp.finfo(position.dtype).eps * max(1, abs(float(value))))
+    cancellation_allowance = 16 * roundoff
     step = 1.0
 
     for _ in range(40):
@@ -198,14 +199,20 @@ def _line_search(value_and_grad, position, value, gradient, direction):
         candidate_value, candidate_gradient = value_and_grad(candidate)
         if _finite_density(candidate_value, candidate_gradient):
             change = float(candidate_value - value)
-            minimum = 1e-4 * step * slope
+            gain = step * slope
+            minimum = 1e-4 * gain
             if change >= minimum:
                 return candidate, candidate_value, candidate_gradient
 
-            # Near a mode, float32 log densities can round to the same value.
-            if (minimum <= roundoff and change >= -roundoff
-                    and _gradient_norm(candidate_gradient) < old_norm):
-                return candidate, candidate_value, candidate_gradient
+            rounding = minimum <= roundoff and change >= -roundoff
+            # Cancellation may lose several ulps of the final objective.
+            cancellation = (gain <= cancellation_allowance
+                            and change >= -cancellation_allowance)
+            if rounding or cancellation:
+                norm = _gradient_norm(candidate_gradient)
+                if ((rounding and norm < old_norm)
+                        or (cancellation and norm <= 0.5 * old_norm)):
+                    return candidate, candidate_value, candidate_gradient
 
         step *= 0.5
 

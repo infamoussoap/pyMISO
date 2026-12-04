@@ -8,8 +8,8 @@ import numpy as np
 from jax import lax, random
 from jax.scipy.linalg import solve_triangular
 
-from pyforge.core import KernelInfo, KernelState, metropolis, target_functions
-from pyforge.integrators import baoab, leapfrog, velocity
+from pymiso.core import KernelInfo, KernelState, metropolis, target_functions
+from pymiso.integrators import baoab, leapfrog, velocity
 
 
 def _position_array(position):

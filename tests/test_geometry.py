@@ -5,11 +5,11 @@ import jax.numpy as jnp
 import numpy as np
 from jax.scipy.linalg import cho_solve, solve_triangular
 
-from pyforge.core import Target
-from pyforge.geometry import (
+from pymiso.core import Target
+from pymiso.geometry import (
     Box, Polytope, feasible_trace, penalized_log_density, simplex_transform,
 )
-from pyforge.kernels.constrained import (
+from pymiso.kernels.constrained import (
     DikinLangevin, ReflectiveHMC, UnadjustedDikinLangevin,
 )
 

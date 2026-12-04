@@ -3,7 +3,7 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from pyforge import (
+from pymiso import (
     MALA, ULA, PositionCodec, SamAdams, Target, ess, rhat, sample,
 )
 

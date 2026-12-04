@@ -3,8 +3,8 @@
 import jax.numpy as jnp
 from jax import lax, random
 
-from pyforge.core import KernelInfo, metropolis
-from pyforge.kernels.standard import HMC, _positive, _positive_int, _valid
+from pymiso.core import KernelInfo, metropolis
+from pymiso.kernels.standard import HMC, _positive, _positive_int, _valid
 
 
 def _log_rejection(log_ratio):

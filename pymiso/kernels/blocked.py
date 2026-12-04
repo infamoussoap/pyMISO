@@ -19,7 +19,7 @@ class ConditionalBlock:
         kernel_for : callable
             Maps the fixed context to a kernel targeting the corresponding
             conditional distribution. Its `init` and `step` methods use the
-            pyFORGE protocol.
+            pyMISO protocol.
         extract : callable
             Maps the full position to the current conditional position.
         replace : callable

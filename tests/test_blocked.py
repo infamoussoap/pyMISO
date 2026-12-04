@@ -4,13 +4,13 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from pyforge.core import KernelInfo, Target
-from pyforge.kernels.blocked import BlockedKernel, ConditionalBlock
-from pyforge.kernels.laplace_reference import (
+from pymiso.core import KernelInfo, Target
+from pymiso.kernels.blocked import BlockedKernel, ConditionalBlock
+from pymiso.kernels.laplace_reference import (
     GaussianReference, LaplaceReferenceHMC,
 )
-from pyforge.kernels.standard import RandomWalkMetropolis
-from pyforge.sampling import sample
+from pymiso.kernels.standard import RandomWalkMetropolis
+from pymiso.sampling import sample
 
 
 def _normal(x):

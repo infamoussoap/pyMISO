@@ -3,14 +3,14 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from pyforge.core import KernelInfo, KernelState
-from pyforge.ensemble import two_system_sample
-from pyforge.geometry import Box
-from pyforge.kernels.standard import RandomWalkMetropolis, ULA
-from pyforge.optimization import (
+from pymiso.core import KernelInfo, KernelState
+from pymiso.ensemble import two_system_sample
+from pymiso.geometry import Box
+from pymiso.kernels.standard import RandomWalkMetropolis, ULA
+from pymiso.optimization import (
     geometric_schedule, interacting_dikin_annealing, simulated_annealing,
 )
-from pyforge.tempering import (
+from pymiso.tempering import (
     annealed_smc, energy_targets, likelihood_targets, parallel_tempering,
     soft_constraint_targets,
 )

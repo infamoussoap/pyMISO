@@ -1,10 +1,10 @@
-# pyFORGE
+# pyMISO
 
-FORGE stands for **Framework for Optimisation, Random Sampling, and Geometric Exploration**.
+MISO stands for **Modular Inference, Sampling, and Optimisation**.
 
-[pyFORGE on GitHub](https://github.com/infamoussoap/pyFORGE)
+[pyMISO on GitHub](https://github.com/infamoussoap/pyMISO)
 
-pyFORGE is a JAX library for gradient-based Monte Carlo, constrained sampling,
+pyMISO is a JAX library for gradient-based Monte Carlo, constrained sampling,
 replica exchange, and stochastic optimization.
 
 ## Install
@@ -19,7 +19,7 @@ python -m pip install .
 import jax
 import jax.numpy as jnp
 
-from pyforge import MALA, Target, sample
+from pymiso import MALA, Target, sample
 
 position = {"weights": jnp.zeros(2), "bias": jnp.array(0.0)}
 
@@ -92,7 +92,7 @@ replace its coordinates. This example runs two conditional updates per draw.
 import jax
 import jax.numpy as jnp
 
-from pyforge import (
+from pymiso import (
     BlockedKernel, ConditionalBlock, GaussianReference, LaplaceReferenceHMC,
     sample,
 )

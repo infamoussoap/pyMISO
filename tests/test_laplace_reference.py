@@ -6,11 +6,11 @@ import numpy as np
 import pytest
 from jax import random
 
-from pyforge.core import Target
-from pyforge.kernels.laplace_reference import (
+from pymiso.core import Target
+from pymiso.kernels.laplace_reference import (
     GaussianReference, LaplaceReferenceHMC,
 )
-from pyforge.sampling import sample
+from pymiso.sampling import sample
 
 
 def test_matching_dense_gaussian_is_integrated_exactly():

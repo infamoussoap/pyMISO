@@ -1,4 +1,4 @@
-"""Framework for Optimisation, Random Sampling, and Geometric Exploration."""
+"""Modular Inference, Sampling, and Optimisation."""
 
 from .core import PositionCodec, Target
 from .diagnostics import ess, rhat

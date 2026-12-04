@@ -6,12 +6,12 @@ import numpy as np
 import pytest
 from jax import random
 
-from pyforge.kernels.delayed import DelayedRejectionGHMC, DelayedRejectionHMC
-from pyforge.kernels.standard import (
+from pymiso.kernels.delayed import DelayedRejectionGHMC, DelayedRejectionHMC
+from pymiso.kernels.standard import (
     HMC, MAKLA, MALA, NUTS, ULA, ProximalMALA, RandomWalkMetropolis,
     UnadjustedHMC, UnadjustedKineticLangevin,
 )
-from pyforge.sampling import sample
+from pymiso.sampling import sample
 
 
 def normal_log_density(x):
